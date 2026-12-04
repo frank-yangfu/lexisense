@@ -4,7 +4,7 @@
    ============================================================ */
 window.RAW = window.RAW || {};
 
-/* ---------- 高一（必修一~三）· 135 词 ---------- */
+/* ---------- 高一（必修一~三）· 412 词 ---------- */
 RAW.g10 = [
   ['academic', '/ˌækəˈdemɪk/', '学业', [['adj. 学术的、学业的', 'Her academic performance improved this term.', '她这学期的学业成绩提高了。']]],
   ['analyse', '/ˈænəlaɪz/', '学业', [['v. 分析', 'Analyse the data before you conclude.', '下结论前先分析数据。']]],
@@ -156,7 +156,7 @@ RAW.g10 = [
   ['interpret', '/ɪnˈtɜːprɪt/', '交流', [['v. 解读、口译', 'How do you interpret this result?', '你如何解读这个结果？']]]
 ];
 
-/* ---------- 高二（选择性必修一~三）· 135 词 ---------- */
+/* ---------- 高二（选择性必修一~三）· 455 词 ---------- */
 RAW.g11 = [
   ['hypothesis', '/haɪˈpɒθəsɪs/', '科研', [['n. 假设', 'The experiment tested one hypothesis.', '该实验检验了一个假设。']]],
   ['variable', '/ˈveəriəbl/', '科研', [['n. 变量', 'Temperature is the key variable here.', '温度是这里的关键变量。']]],
@@ -291,7 +291,7 @@ RAW.g11 = [
   ['arguably', '/ˈɑːɡjuəbli/', '逻辑副词', [['adv. 可以说', 'This is arguably his best book.', '这可以说是他最好的书。']]]
 ];
 
-/* ---------- 高三（总复习 + 高阶）· 130 词 ---------- */
+/* ---------- 高三（总复习 + 高阶）· 389 词 ---------- */
 RAW.g12 = [
   ['ambiguous', '/æmˈbɪɡjuəs/', '语义', [['adj. 含糊的、有歧义的', 'His answer was deliberately ambiguous.', '他的回答故意含糊其辞。']]],
   ['explicit', '/ɪkˈsplɪsɪt/', '语义', [['adj. 明确的', 'The contract is explicit about payment.', '合同对付款有明确规定。']]],
@@ -408,7 +408,7 @@ RAW.g12 = [
   ['intrinsic', '/ɪnˈtrɪnsɪk/', '高阶形容', [['adj. 内在的、本质的', 'Reading has intrinsic value.', '阅读有内在价值。']]],
   ['pervasive', '/pəˈveɪsɪv/', '高阶形容', [['adj. 普遍的、弥漫的', 'The influence of phones is pervasive.', '手机的影响无处不在。']]],
   ['prevalent', '/ˈprevələnt/', '高阶形容', [['adj. 普遍的、流行的', 'The practice is prevalent in the south.', '这种做法在南方很普遍。']]],
-  ['sporadic', '/spəˈrædɪk/', '高阶形容', [['adj. 零星的、 sporadic', 'Rain was sporadic through the week.', '一周内雨下得很零星。']]],
+  ['sporadic', '/spəˈrædɪk/', '高阶形容', [['adj. 零星的、间歇的', 'Rain was sporadic through the week.', '一周内雨下得很零星。']]],
   ['tangible', '/ˈtændʒəbl/', '高阶形容', [['adj. 有形的、切实的', 'The plan brought tangible benefits.', '该计划带来了切实的益处。']]],
   ['tentative', '/ˈtentətɪv/', '高阶形容', [['adj. 初步的、试探性的', 'We reached a tentative agreement.', '我们达成了初步协议。']]],
   ['ubiquitous', '/juːˈbɪkwɪtəs/', '高阶形容', [['adj. 无处不在的', 'Cameras are now ubiquitous in cities.', '摄像头如今在城市里无处不在。']]],
@@ -1246,7 +1246,7 @@ RAW.g11 = (RAW.g11 || []).concat([
   ['node', '/nəʊd/', '科技数据', [['n. 节点', 'Each node sends data to its neighbour.', '每个节点把数据发送给邻居。']]],
   ['interface', '/ˈɪntəfeɪs/', '科技数据', [['n. 界面，接口', 'The app has a clean user interface.', '这个应用有简洁的用户界面。']]],
   ['definite', '/ˈdefɪnət/', '语义精确', [['adj. 明确的，肯定的', 'We need a definite answer by noon.', '我们需要在中午前得到明确答复。']]],
-  ['distinct', '/dɪˈstɪŋkt/', '语义精确', [['adj.  distinct，清楚的', 'The two ideas are quite distinct.', '这两个想法是相当清楚的。']]],
+  ['distinct', '/dɪˈstɪŋkt/', '语义精确', [['adj. 截然不同的、清楚的', 'The two ideas are quite distinct.', '这两个想法是相当清楚的。']]],
   ['crucial', '/ˈkruːʃl/', '语义精确', [['adj. 关键的，决定性的', 'Sleep is crucial for good health.', '睡眠对良好健康是关键。']]]
 ]);
 
@@ -1337,4 +1337,21 @@ RAW.g12 = (RAW.g12 || []).concat([
   ['hesitant', '/ˈhezɪtənt/', '语义学', [['adj. 犹豫的', 'He was hesitant to commit before seeing the data.', '在看到数据前他不愿做出承诺。']]],
   ['eloquent', '/ˈeləkwənt/', '语义学', [['adj. 雄辩的，有说服力的', 'Her eloquent defence changed several minds.', '她雄辩的辩护改变了几个人看法。']]],
   ['proficiency', '/prəˈfɪʃnsi/', '学术名词', [['n. 熟练，精通', 'Proficiency in a language grows through use.', '语言的熟练度靠使用积累。']]]
+]);
+
+/* ---------- L5-补词：g11 补充基础词（6 词）---------- */
+RAW.g11 = (RAW.g11 || []).concat([
+  ['affect', '/əˈfekt/', '语义精确', [['v. 影响，使发生变化', 'Humidity affects the accuracy of the sensor.', '湿度会影响传感器的精度。']]],
+  ['assure', '/əˈʃʊə(r)/', '语义精确', [['v. 使（某人）确信', 'I can assure you the data is accurate.', '我可以向你保证数据准确。']]],
+  ['ensure', '/ɪnˈʃʊə(r)/', '语义精确', [['v. 确保，保证', 'Please ensure that the door is locked.', '请确保门已锁好。']]],
+  ['insure', '/ɪnˈʃʊə(r)/', '语义精确', [['v. 投保，给…保险', 'The equipment is insured against fire.', '这些设备已投保火险。']]],
+  ['economic', '/ˌiːkəˈnɒmɪk/', '社会议题', [['adj. 经济的，与经济相关的', 'The country faces serious economic problems.', '该国面临严重的经济问题。']]],
+  ['economical', '/ˌiːkəˈnɒmɪkl/', '社会议题', [['adj. 节约的，经济实惠的', 'This heater is very economical to run.', '这台暖气用起来很省。']]],
+]);
+
+/* ---------- L5-补词：g12 补充基础词（3 词）---------- */
+RAW.g12 = (RAW.g12 || []).concat([
+  ['historic', '/hɪˈstɔːrɪk/', '时代议题', [['adj. 历史性的，有里程碑意义的', 'The two leaders signed a historic agreement.', '两位领导人签署了一份历史性协议。']]],
+  ['historical', '/hɪˈstɒrɪkl/', '时代议题', [['adj. 历史（上）的，史学的', 'The film is based on historical facts.', '这部电影基于史实。']]],
+  ['continual', '/kənˈtɪnjuəl/', '描述副词', [['adj. 反复的（有间断）', 'His continual complaints tired everyone.', '他没完没了的抱怨让所有人都累了。']]],
 ]);

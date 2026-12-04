@@ -4,7 +4,7 @@
    ============================================================ */
 window.RAW = window.RAW || {};
 
-/* ---------- 七年级（上/下）· 130 词 ---------- */
+/* ---------- 七年级（上/下）· 498 词 ---------- */
 RAW.g7 = [
   ['introduce', '/ˌɪntrəˈdjuːs/', '交际', [['v. 介绍', 'Let me introduce my classmate to you.', '让我把我的同学介绍给你。']]],
   ['greet', '/ɡriːt/', '交际', [['v. 问候、迎接', 'She greeted us with a warm smile.', '她用温暖的微笑迎接我们。']]],
@@ -145,7 +145,7 @@ RAW.g7 = [
   ['serious', '/ˈsɪəriəs/', '安全', [['adj. 严重的', 'Luckily, nobody was seriously hurt.', '幸运的是没有人受重伤。']]]
 ];
 
-/* ---------- 八年级（上/下）· 135 词 ---------- */
+/* ---------- 八年级（上/下）· 485 词 ---------- */
 RAW.g8 = [
   ['compare', '/kəmˈpeə(r)/', '思维', [['v. 比较', 'Compare your answer with your partner’s.', '把你的答案和同伴的比较一下。']]],
   ['difference', '/ˈdɪfrəns/', '思维', [['n. 差别', 'What is the difference between the two plans?', '这两个计划有什么差别？']]],
@@ -278,7 +278,7 @@ RAW.g8 = [
   ['achieve', '/əˈtʃiːv/', '高频动词', [['v. 实现、达到', 'She achieved her goal at last.', '她最终实现了目标。']]]
 ];
 
-/* ---------- 九年级（全一册）· 135 词 ---------- */
+/* ---------- 九年级（全一册）· 515 词 ---------- */
 RAW.g9 = [
   ['attitude', '/ˈætɪtjuːd/', '心智', [['n. 态度', 'Your attitude decides how far you go.', '你的态度决定你能走多远。']]],
   ['behaviour', '/bɪˈheɪvjə(r)/', '心智', [['n. 行为', 'His behaviour in class surprised us all.', '他在课堂上的行为让我们都吃了一惊。']]],
@@ -991,7 +991,7 @@ RAW.g8 = (RAW.g8 || []).concat([
   ['debate', '/dɪˈbeɪt/', '交际', [['n. 辩论', 'We joined a debate on the topic.', '我们参加了一场关于该话题的辩论。']]],
   ['contact', '/ˈkɒntækt/', '交际', [['v. 联系', 'We contact the club by phone.', '我们打电话联系俱乐部。']]],
   ['connect', '/kəˈnekt/', '交际', [['v. 连接，联系', 'The bridge connects the two towns.', '桥连接两座城镇。']]],
-  ['joke', '/dʒəʊk/', '交际', [['n. 玩笑', 'He told a funny joke at lunch.', '午餐时他讲了个好笑的玩笑。']]],
+  ['joke', '/dʒəʊk/', '交际', [['n. 玩笑', 'Nobody laughed at his joke, so he explained it again.', '没人听懂他的玩笑，于是他又解释了一遍。']]],
   ['clap', '/klæp/', '交际', [['v. 鼓掌', 'We clap for the great show.', '我们为精彩演出鼓掌。']]],
   ['flatter', '/ˈflætə/', '交际', [['v. 奉承', 'Do not flatter others to get help.', '别为求帮助而奉承他人。']]],
   ['gossip', '/ˈɡɒsɪp/', '交际', [['n. 闲话', 'We avoid gossip about our friends.', '我们避免议论朋友的闲话。']]],
@@ -1577,4 +1577,14 @@ RAW.g9 = (RAW.g9 || []).concat([
   ['certain', '/ˈsɜːtn/', '智库品质', [['adj. 确定的', 'We are certain that practice leads to real progress.', '我们确信练习会带来真正的进步。']]],
   ['sure', '/ʃʊə/', '智库品质', [['adj. 确信的', 'I am sure the new plan will help the students.', '我确信新计划会帮助学生们。']]],
   ['brilliant', '/ˈbrɪljənt/', '智库品质', [['adj. 杰出的；聪明的', 'Her brilliant idea solved the puzzle in minutes.', '她杰出的想法几分钟就解开了谜题。']]]
+]);
+
+/* ---------- L5-补词：g8 补充基础词（6 词）---------- */
+RAW.g8 = (RAW.g8 || []).concat([
+  ['another', '/əˈnʌðə(r)/', '描述', [['det. 另一个；再一个', 'Could I have another cup of tea?', '能再给我一杯茶吗？']]],
+  ['other', '/ˈʌðə(r)/', '描述', [['adj. 其他的，另外的', 'Other students are waiting outside.', '其他学生在外面等着。']]],
+  ['others', '/ˈʌðəz/', '描述', [['pron. 其他人；其他的（东西）', 'Some like tea; others prefer coffee.', '有人爱茶，有人爱咖啡。']]],
+  ['over', '/ˈəʊvə(r)/', '日常', [['prep. 越过；在…上方', 'The bird flew over the wall.', '鸟飞过了墙头。']]],
+  ['rise', '/raɪz/', '变化描述', [['v. 上升，升起（不及物）', 'Prices rose by 4% last month.', '上个月价格上涨了 4%。']]],
+  ['arise', '/əˈraɪz/', '变化描述', [['v. 出现（问题、机会）', 'New problems arose during the pilot.', '试点期间出现了新问题。']]],
 ]);

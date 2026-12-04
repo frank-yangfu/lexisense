@@ -48,7 +48,7 @@ DB.words = [
     { g: 'adj. 持续的、稳定的', en: 'steady and unchanging', ex: 'Growth has been consistent for eleven straight quarters.', zh: '增长已连续十一个季度保持稳定。' }
   ]},
   { w: 'convey', ph: '/kənˈveɪ/', tag: '精确表达', senses: [
-    { g: 'v. 传达（意义、情感）', en: 'to communicate a meaning', ex: 'The word carries a nuance that "sad" cannot convey.', zh: '这个词带有 "sad" 无法传达的细微意味。' },
+    { g: 'v. 传达（意义、情感）', en: 'to communicate a meaning', ex: 'The word carries a nuance that "sad" cannot convey.', zh: '这个词带有 “sad” 无法传达的细微意味。' },
     { g: 'v. 运送、输送', en: 'to transport', ex: 'Pipes convey the heated water to every floor.', zh: '管道把热水输送到每一层楼。' }
   ]},
   { w: 'critical', ph: '/ˈkrɪtɪkl/', tag: '高频多义', senses: [

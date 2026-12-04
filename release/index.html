@@ -158,7 +158,7 @@
     <h1>让每个英语表达<br>都有<span class="grad">清晰的意义</span></h1>
     <p class="lede">辞源以「精确表意」为唯一标准，从词汇、句法到语用三层训练你的英语。覆盖小学到高中，语境沉浸式学习，本地存储进度，零广告零订阅。</p>
     <div class="btns">
-      <a class="btn primary" href="lexisense-1.4.apk">⬇ 下载安卓 APP（3.3 MB）</a>
+      <a class="btn primary" href="lexisense-1.5.apk">⬇ 下载安卓 APP（3.31 MB）</a>
       <a class="btn ghost" href="lexisense-offline.html">↗ 打开网页离线版</a>
     </div>
     <div class="hero-meta">
@@ -233,7 +233,7 @@
     <div class="sec-head">
       <div class="kicker">CURRICULUM</div>
       <h2>覆盖小学到高中</h2>
-      <p>10 个年级、<b>3228</b> 个词条与技能点，全部配备英文释义、常用搭配与词根关联，循序渐进，每日任务按掌握度自适应推进。</p>
+      <p>10 个年级、<b>3264</b> 个词条与技能点，全部配备英文释义、常用搭配与词根关联，循序渐进，每日任务按掌握度自适应推进。</p>
     </div>
     <div class="curri glass">
       <div>
@@ -284,12 +284,12 @@
       <h2>立即免费下载</h2>
       <p>无广告、无订阅、无账号强制。学习数据保存在你自己的设备上。</p>
       <div class="dl-btns">
-        <a class="btn primary" href="lexisense-1.4.apk">⬇ 安卓 APP（APK）</a>
+        <a class="btn primary" href="lexisense-1.5.apk">⬇ 安卓 APP（APK）</a>
         <a class="btn ghost" href="lexisense-offline.html">↗ 网页离线版（HTML）</a>
       </div>
       <div class="fileinfo">
-        <span>📦 <b>lexisense-1.4.apk</b> · 3.30 MB</span>
-        <span>🌐 <b>lexisense-offline.html</b> · 1.14 MB</span>
+        <span>📦 <b>lexisense-1.5.apk</b> · 3.31 MB</span>
+        <span>🌐 <b>lexisense-offline.html</b> · 1.15 MB</span>
         <span>🔏 自签名 · 包名 <b>com.lexisense.app</b></span>
       </div>
     </div>
@@ -300,7 +300,18 @@
   <div class="wrap">
     <div class="notes">
       <div class="note glass">
-        <h3><span class="n">v</span>更新日志 v1.4</h3>
+        <h3><span class="n">v</span>更新日志 v1.5</h3>
+        <ul>
+          <li><b>修复今日学习闭环无法完成</b>：第 1/2 步进度改为按「今天实际练过的词」统计（此前词一学会就从计划里消失，进度永远停在 0）；第 4 步「一词多义」完成判定与作答口径统一，带 2 道题的 12 个词不再永远无法完成</li>
+          <li><b>修复一词多义重复条目</b>：<code>run</code> / <code>light</code> / <code>present</code> / <code>figure</code> 各存在「高阶版 + 年级版」两份，导致年级页面显示的义项表与题目对不上；现按词去重并保留年级版</li>
+          <li><b>修复总正确率失真</b>：当日计数每天清零而正确数永久累加，跨天后会显示 500%–1400%；新增独立「累计」计数口径，并对历史数据截断到 100%</li>
+          <li><b>修复语料挑战可重复计分</b>：同一题连点多个选项会把成绩分母刷大（48 题可变成 48/192），现每题只计一次</li>
+          <li><b>修复记忆盒透支</b>：同一天反复答对同一个词会把间隔从 1 天直接推到 16 天，现同日最多升 1 级</li>
+          <li><b>修复选项重复</b>：词库存在 100+ 组跨词同文释义（如 smart/clever/intelligent 都译作「聪明的」），干扰项现去重，不再出现两个一模一样的选项</li>
+          <li><b>修复挖空失效</b>：<code>imply→implied</code>、<code>become→became</code> 等屈折形式此前匹配不到原形，答案会直接印在题干上</li>
+          <li><b>安全修复落到产物</b>：v1.4 的存储型 XSS 修复此前只改了源码，未重新出包；本次 APK 与离线版均已包含该修复</li>
+        </ul>
+        <h3 style="margin-top:22px"><span class="n">v</span>更新日志 v1.4</h3>
         <ul>
           <li><b>词根关联 748 → 1004 词</b>（覆盖率 23.2% → <b>31.1%</b>）：新增 256 条构词说明，逐条人工复核后才收录</li>
           <li><b>修复系统性漏标</b>：原先硬性要求「词干必须是学习词库里的词」，导致 <code>beautiful</code>（beauty + -ful）、<code>usually</code>（usual + -ly）、<code>sweater</code>（sweat + -er）等 138 个派生词完全拿不到构词说明。改为「词干须经 WordNet 派生关系验证」—— 既放开词库外的真词词干，又用词典标注过的形态家族关系挡掉 <code>brother ← broth</code>、<code>hamburger ← hamburg</code> 这类纯字符串巧合</li>
@@ -333,7 +344,7 @@
   <div class="wrap">
     辞源 Lexisense · 一切皆为意义 · 精确表意<br>
     本产品为个人学习工具，数据全部本地存储。<a href="#download">回到下载</a><br>
-    <span style="opacity:.7;font-size:12.5px">版本 v1.4 · 构建于 2026-09-16 · 课程 3228 词 / 10 年级</span>
+    <span style="opacity:.7;font-size:12.5px">版本 v1.5 · 构建于 2026-12-03 · 课程 3228 词 / 10 年级</span>
   </div>
 </footer>
 

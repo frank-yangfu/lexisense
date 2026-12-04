@@ -5,7 +5,7 @@
    ============================================================ */
 window.RAW = window.RAW || {};
 
-/* ---------- 三年级（上/下）· 100 词 ---------- */
+/* ---------- 三年级（上/下）· 138 词 ---------- */
 RAW.g3 = [
   ['cat', '/kæt/', '动物', [['n. 猫', 'The cat is sleeping on the chair.', '猫正趴在椅子上睡觉。']]],
   ['dog', '/dɒɡ/', '动物', [['n. 狗', 'My dog runs to the door when I come home.', '我回家时我的狗会跑到门口。']]],
@@ -65,7 +65,7 @@ RAW.g3 = [
   ['chair', '/tʃeə(r)/', '学习', [['n. 椅子', 'There are thirty chairs in the classroom.', '教室里有三十把椅子。']]],
   ['school', '/skuːl/', '学习', [['n. 学校', 'Our school starts at eight in the morning.', '我们学校早上八点开始上课。']]],
   ['eraser', '/ɪˈreɪzə(r)/', '学习', [['n. 橡皮', 'Can I borrow your eraser for a minute?', '我能借你的橡皮用一下吗？']]],
-  ['classroom', '/ˈklɑːsruːm/', '学习', [['n. 教室', 'We clean the classroom every Friday.', '我们每周五打扫教室。']]],
+  ['classroom', '/ˈklɑːsruːm/', '学习', [['n. 教室', 'Our classroom has twenty desks and a big blackboard.', '我们教室有二十张课桌和一块大黑板。']]],
 
   ['red', '/red/', '颜色', [['adj. 红色的', 'The red light means you must stop.', '红灯意味着你必须停下。']]],
   ['blue', '/bluː/', '颜色', [['adj. 蓝色的', 'The sky is bright blue today.', '今天的天空是明亮的蓝色。']]],
@@ -117,7 +117,7 @@ RAW.g3 = [
   ['tree', '/triː/', '自然', [['n. 树', 'Birds are singing in the tall tree.', '鸟儿在高高的树上唱歌。']]]
 ];
 
-/* ---------- 四年级（上/下）· 100 词 ---------- */
+/* ---------- 四年级（上/下）· 128 词 ---------- */
 RAW.g4 = [
   ['weather', '/ˈweðə(r)/', '自然', [['n. 天气', 'The weather changes fast in the mountains.', '山里的天气变化很快。']]],
   ['wind', '/wɪnd/', '自然', [['n. 风', 'A cold wind blew through the street.', '一阵冷风吹过街道。'], ['v. 缠绕、上发条', 'Wind the string around the stick.', '把绳子绕在棍子上。']]],
@@ -226,7 +226,7 @@ RAW.g4 = [
   ['study', '/ˈstʌdi/', '高频', [['v. 学习', 'We study English three times a week.', '我们每周学三次英语。'], ['n. 书房', 'Dad is reading in his study.', '爸爸在书房里看书。']]]
 ];
 
-/* ---------- 五年级（上/下）· 100 词 ---------- */
+/* ---------- 五年级（上/下）· 130 词 ---------- */
 RAW.g5 = [
   ['subject', '/ˈsʌbdʒɪkt/', '学校', [['n. 科目', 'Maths is my favourite subject at school.', '数学是我在学校最喜欢的科目。']]],
   ['science', '/ˈsaɪəns/', '学校', [['n. 科学', 'Science helps us understand the world.', '科学帮助我们理解世界。']]],
@@ -337,7 +337,7 @@ RAW.g5 = [
   ['need', '/niːd/', '高频', [['v. 需要', 'You need more sleep than that.', '你需要比这更多的睡眠。']]]
 ];
 
-/* ---------- 六年级（上/下）· 100 词 ---------- */
+/* ---------- 六年级（上/下）· 126 词 ---------- */
 RAW.g6 = [
   ['festival', '/ˈfestɪvl/', '文化', [['n. 节日', 'The Spring Festival is the biggest festival here.', '春节是这里最盛大的节日。']]],
   ['holiday', '/ˈhɒlədeɪ/', '文化', [['n. 假日', 'We have a long holiday in October.', '我们十月有一个长假。']]],
@@ -589,4 +589,37 @@ RAW.g6 = (RAW.g6 || []).concat([
   ['throw', '/θrəʊ/', '高频动词', [['v. 扔', 'He likes to throw the ball to his little dog.', '他喜欢把球扔给小狗。']]],
   ['show', '/ʃəʊ/', '高频动词', [['v. 展示', 'She shows her drawing to the teacher in class.', '她课上把画展示给老师。']]],
   ['blow', '/bləʊ/', '高频动词', [['v. 吹', 'The wind begins to blow the leaves off the tree.', '风开始把叶子吹离树。']]]
+]);
+
+/* ---------- L5-补词：g4 补充基础词（6 词）---------- */
+RAW.g4 = (RAW.g4 || []).concat([
+  ['house', '/ˈhaʊs/', '生活', [['n. 房子，住宅', 'They bought a house near the park.', '他们在公园附近买了栋房子。']]],
+  ['see', '/siː/', '高频', [['v. 看见；理解', 'I see what you mean now.', '我明白你的意思了。']]],
+  ['watch', '/wɒtʃ/', '高频', [['v. 观看，注视', 'We watched the numbers change in real time.', '我们实时注视着数字变化。']]],
+  ['do', '/duː/', '高频动词', [['v. 做，从事', 'She does most of the research herself.', '大部分研究是她自己做的。']]],
+  ['large', '/lɑːdʒ/', '描述', [['adj. 大的，宽大的', 'A large number of applicants were rejected.', '大量申请者被拒。']]],
+  ['great', '/ɡreɪt/', '描述', [['adj. 伟大的；极大的', 'She showed great courage during the trial.', '她在审讯期间表现出极大的勇气。']]],
+]);
+
+/* ---------- L5-补词：g5 补充基础词（11 词）---------- */
+RAW.g5 = (RAW.g5 || []).concat([
+  ['many', '/ˈmeni/', '描述', [['adj. 许多的（可数）', 'There are many students in the hall.', '礼堂里有很多学生。']]],
+  ['much', '/mʌtʃ/', '描述', [['adj. 许多的（不可数）', 'We do not have much time left.', '我们剩下的时间不多了。']]],
+  ['say', '/seɪ/', '交际', [['v. 说，讲述', 'She said that the meeting was cancelled.', '她说会议取消了。']]],
+  ['tell', '/tel/', '交际', [['v. 告诉；讲述', 'He told us the whole story.', '他把整个经过告诉了我们。']]],
+  ['speak', '/spiːk/', '交际', [['v. 说（语言）；发言', 'She speaks three languages fluently.', '她能流利地说三种语言。']]],
+  ['talk', '/tɔːk/', '交际', [['v. 谈话，交谈', 'We talked for hours about the merger.', '关于合并我们谈了好几个小时。']]],
+  ['listen', '/ˈlɪsn/', '高频', [['v. 听（主动）', 'Listen to the difference between the two recordings.', '听一下两段录音的差别。']]],
+  ['hear', '/hɪə(r)/', '高频', [['v. 听见（结果）', 'I heard a strange noise upstairs.', '我听到楼上有奇怪的声音。']]],
+  ['wear', '/weə(r)/', '生活', [['v. 穿着，戴着（状态）', 'She wears glasses only for driving.', '她只在开车时戴眼镜。']]],
+  ['few', '/fjuː/', '描述', [['adj. 很少的（可数）', 'Few candidates met the requirements.', '几乎没有候选人符合要求。']]],
+  ['little', '/ˈlɪtl/', '描述', [['adj. 很少的（不可数）', 'There is little evidence for that claim.', '几乎没有证据支持这一说法。']]],
+]);
+
+/* ---------- L5-补词：g6 补充基础词（4 词）---------- */
+RAW.g6 = (RAW.g6 || []).concat([
+  ['fetch', '/fetʃ/', '动作', [['v. 去取回，去拿来', 'Could you fetch the file from the archive?', '你能去档案室把那份文件取来吗？']]],
+  ['borrow', '/ˈbɒrəʊ/', '生活', [['v. 借入，借用', 'I borrowed the book from the library.', '我从图书馆借了这本书。']]],
+  ['lend', '/lend/', '生活', [['v. 借出，借给', 'Could you lend me your charger?', '能把充电器借我吗？']]],
+  ['wish', '/wɪʃ/', '心智品质', [['v. 希望，但愿', 'I wish I had started earlier.', '我要是早点开始就好了。']]],
 ]);

@@ -36,8 +36,19 @@
   /* ---------------- 状态 ---------------- */
   var DEF = {
     day: '', start: '', streak: 0, lastDay: '', grade: 'g3', scope: 'grade',
+    /* done / right 为「当日」计数，每天由 rollDay() 清零；total 为「累计」计数，永不重置。
+       统计正确率一律用 total（见 sumTotal/accTotal），避免跨天后 right/done > 100% 的失真。 */
     done: { vocab: 0, syn: 0, poly: 0, gram: 0, sent: 0, amb: 0, corpus: 0, write: 0 },
     right: { vocab: 0, syn: 0, poly: 0, gram: 0, corpus: 0 },
+    total: {
+      done: { vocab: 0, syn: 0, poly: 0, gram: 0, sent: 0, amb: 0, corpus: 0, write: 0 },
+      right: { vocab: 0, syn: 0, poly: 0, gram: 0, corpus: 0 },
+      write: 0
+    },
+    /* 当天已练过的词口径：fresh=首次学习，review=已学过的复习。
+       今日路径第 1/2 步的进度靠这两个计数，而不是靠「还没学的词」反推。 */
+    today: { fresh: 0, review: 0 },
+    todaySet: {},
     words: {},
     seen: { syn: [], poly: [], gram: [], sent: [], amb: [], corpus: [], chal: [] },
     wrong: [],
@@ -89,6 +100,16 @@
       var o = JSON.parse(raw);
       st = Object.assign(freshState(), o);
       if (!st.seen.chal) st.seen.chal = [];   // 旧版本数据兼容
+      /* 累计计数（v1.5）：老档案没有 total 字段时，用当日计数兜底，避免首屏显示 0 次练习 */
+      st.total = Object.assign({}, DEF.total, st.total || {});
+      st.total.done = Object.assign({}, DEF.total.done, st.total.done || {});
+      st.total.right = Object.assign({}, DEF.total.right, st.total.right || {});
+      if (!(o && o.total)) {
+        /* 老档案没有累计字段：用当日计数兜底，并把当日练习合入累计，保证「累计练习次数」不回退为 0 */
+        for (var _k in DEF.total.done) st.total.done[_k] = (o && o.done && o.done[_k]) || 0;
+        for (var _j in DEF.total.right) st.total.right[_j] = (o && o.right && o.right[_j]) || 0;
+        st.total.write = (o && o.done && o.done.write) || 0;
+      }
       if (!st.start) st.start = st.day || '';
       st.name = nameOf(id);
       return st;
@@ -132,6 +153,9 @@
     else S.streak = Math.max(1, S.streak || 0);
     S.day = t; S.lastDay = t;
     S.done = { vocab: 0, syn: 0, poly: 0, gram: 0, sent: 0, amb: 0, corpus: 0, write: 0 };
+    S.today = { fresh: 0, review: 0 };
+    S.todaySet = {};
+    S.assign = null;   // 新的一天重新分配今日语法/近义/多义
     save();
     return true;
   }
@@ -158,8 +182,18 @@
     if (!S.words[w]) S.words[w] = { box: 0, next: 0, seen: 0, right: 0 };
     return S.words[w];
   }
-  function srsUp(w) { var r = wrec(w); r.box = Math.min(5, r.box + 1); r.seen++; r.right++; r.last = today(); r.next = Date.now() + BOX_DAYS[r.box] * DAY; save(); }
-  function srsDown(w) { var r = wrec(w); r.box = 0; r.seen++; r.last = today(); r.next = Date.now(); save(); }
+  /* 同一天内同一个词只升级一次记忆盒：
+     否则反复抽到同一个词会把 box 从 0 直接推到 5，把「16 天后复习」提前透支。 */
+  function srsUp(w) {
+    var r = wrec(w), t = today();
+    if (r.last === t && r.box > 0) { r.seen++; r.right++; save(); return; }  // 今日已升过，只累计练习次数
+    r.box = Math.min(5, r.box + 1); r.seen++; r.right++; r.last = t;
+    r.next = Date.now() + BOX_DAYS[r.box] * DAY; save();
+  }
+  function srsDown(w) {
+    var r = wrec(w);
+    r.box = 0; r.seen++; r.last = today(); r.next = Date.now(); save();
+  }
 
   /* ---------------- 工具 ---------------- */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -190,6 +224,12 @@
     rollDay();                     // 每做一次练习都校准日期，跨零点学习不会漏记
     S.done[k] = (S.done[k] || 0) + 1;
     if (correct && S.right[k] !== undefined) S.right[k]++;
+    /* 累计计数：与当日口径分开，永不随跨天清零 */
+    if (!S.total) S.total = JSON.parse(JSON.stringify(DEF.total));
+    if (!S.total.done) S.total.done = JSON.parse(JSON.stringify(DEF.total.done));
+    if (!S.total.right) S.total.right = JSON.parse(JSON.stringify(DEF.total.right));
+    S.total.done[k] = (S.total.done[k] || 0) + 1;
+    if (correct && S.total.right[k] !== undefined) S.total.right[k]++;
     // 能力值缓慢增长
     var cap = { vocab: 'vocab', syn: 'vocab', poly: 'vocab', gram: 'gram', sent: 'sent', amb: 'amb', corpus: 'amb', write: 'out' };
     var m = cap[k]; if (m) {
@@ -296,6 +336,24 @@
   function gramTitle(id) { var g = DB.grammar.filter(function (x) { return x.id === id; })[0]; return g ? g.title : id; }
   function synTitle(id) { var g = DB.syn.filter(function (x) { return x.id === id; })[0]; return g ? g.title : id; }
   function doneToday(w) { return !!(S.words[w] && S.words[w].last === today()); }
+  /* 记录「今天练过这个词一次」，用于今日路径第 1/2 步的进度。
+     必须在 srsUp/srsDown 之前调用，才能正确区分「首次学习 / 复习」。 */
+  function markPractice(w) {
+    if (!S.today) S.today = { fresh: 0, review: 0 };
+    if (!S.todaySet) S.todaySet = {};
+    if (S.todaySet[w]) return;
+    var had = !!(S.words[w] && S.words[w].seen > 0);
+    S.todaySet[w] = had ? 'review' : 'fresh';
+    if (had) S.today.review++; else S.today.fresh++;
+  }
+  /* 一词多义完成判定：作答时写入的是 p.w + 题号（见 ansPoly），
+     这里必须按同一口径判断，否则今日路径第 4 步永远无法完成 */
+  function polyDone(w) {
+    var p = DB.poly.filter(function (x) { return x.w === w; })[0];
+    var n = (p && p.quiz && p.quiz.length) || 1;
+    for (var i = 0; i < n; i++) if (S.seen.poly.indexOf(w + i) < 0) return false;
+    return true;
+  }
 
   /* 今日计划：新学（本阶段未学）+ 复习（记忆盒到期）+ 本阶段指定语法/近义/多义/挑战 */
   function todayPlan() {
@@ -306,9 +364,17 @@
     var inLv = dueAll.filter(function (w) { return L.words.indexOf(w) >= 0; });
     var outLv = dueAll.filter(function (w) { return L.words.indexOf(w) < 0; });
     var review = inLv.concat(outLv).slice(0, 7);
-    var gram = L.gram.filter(function (id) { return S.seen.gram.indexOf(id) < 0; })[0] || L.gram[0] || G.gram[0];
-    var syn = L.syn.filter(function (id) { return S.seen.syn.indexOf(id) < 0; })[0] || L.syn[0] || G.syn[0];
-    var poly = L.poly.filter(function (w) { return S.seen.poly.indexOf(w) < 0; })[0] || L.poly[0] || G.poly[0];
+    /* 当天的「语法 / 近义 / 多义」分配必须固定：
+       若每次渲染都重算「还没做的项」，答完一题后目标就跳到下一个，今日步骤永远无法标记完成。 */
+    var assign = S.assign || {};
+    var sameDay = assign.day === S.day;
+    var gram = sameDay && assign.gram ? assign.gram
+      : (L.gram.filter(function (id) { return S.seen.gram.indexOf(id) < 0; })[0] || L.gram[0] || G.gram[0]);
+    var syn = sameDay && assign.syn ? assign.syn
+      : (L.syn.filter(function (id) { return S.seen.syn.indexOf(id) < 0; })[0] || L.syn[0] || G.syn[0]);
+    var poly = sameDay && assign.poly ? assign.poly
+      : (L.poly.filter(function (w) { return !polyDone(w); })[0] || L.poly[0] || G.poly[0]);
+    if (!sameDay) { S.assign = { day: S.day, gram: gram, syn: syn, poly: poly }; save(); }
     var chal = L.chal.filter(function (i) { return S.seen.chal.indexOf(i) < 0; }).slice(0, 5);
     if (chal.length < 3) chal = G.chal.filter(function (i) { return S.seen.chal.indexOf(i) < 0; }).slice(0, 5);
     if (!chal.length) chal = (G.chal.length ? G.chal : L.chal).slice(0, 5);
@@ -319,24 +385,29 @@
     return { day: d, lv: lv, L: L, G: G, fresh: fresh, review: review, gram: gram, syn: syn, poly: poly, chal: chal, words: fresh.concat(review) };
   }
 
+  /* 今日已练的词数（fresh / review） */
+  function td(k) { return (S.today && S.today[k]) || 0; }
+
   function vToday() {
     var p = todayPlan(), L = p.L, G = p.G, seg = SEG();
     var lvDone = L.words.filter(function (w) { return S.words[w]; }).length;
     var lvPct = L.words.length ? Math.round(lvDone / L.words.length * 100) : 0;
 
     var steps = [
-      { ic: '◈', n: '新学 ' + p.fresh.length + ' 个词', d: p.fresh.length ? p.fresh.join(' · ') : '本阶段新词已学完，今日以复习为主', go: 'vocab|card', got: p.fresh.filter(doneToday).length, tot: Math.max(1, p.fresh.length) },
-      { ic: '↻', n: '复习 ' + p.review.length + ' 个到期词', d: '由记忆盒间隔自动安排，答错会回到第 1 盒', go: 'vocab|card', got: p.review.filter(doneToday).length, tot: Math.max(1, p.review.length) },
+      { ic: '◈', n: '新学 3 个词', d: p.fresh.length ? p.fresh.join(' · ') : '本阶段新词已学完，今日以复习为主', go: 'vocab|card', got: Math.min(td('fresh'), 3), tot: Math.min(3, Math.max(td('fresh'), p.fresh.length)) },
+      { ic: '↻', n: '复习到期词', d: p.review.length || td('review') ? '由记忆盒间隔自动安排，答错会回到第 1 盒' : '今天没有到期词，已自动完成', go: 'vocab|card', got: td('review'), tot: Math.max(td('review'), p.review.length) },
       { ic: '⇄', n: '近义词辨析 · ' + synTitle(p.syn), d: '最小对比对，划清不可替代的语义特征', go: 'vocab|syn|' + p.syn, got: S.seen.syn.indexOf(p.syn) >= 0 ? 1 : 0, tot: 1 },
-      { ic: '⑃', n: '一词多义 · ' + p.poly, d: '按意义分支识别当前语境', go: 'vocab|poly|' + p.poly, got: S.seen.poly.indexOf(p.poly) >= 0 ? 1 : 0, tot: 1 },
+      { ic: '⑃', n: '一词多义 · ' + p.poly, d: '按意义分支识别当前语境', go: 'vocab|poly|' + p.poly, got: polyDone(p.poly) ? 1 : 0, tot: 1 },
       { ic: '◇', n: '语法意义 · ' + gramTitle(p.gram), d: '看懂结构所贡献的意义', go: 'grammar|' + p.gram, got: S.seen.gram.indexOf(p.gram) >= 0 ? 1 : 0, tot: 1 },
-      { ic: '▣', n: '真实语料挑战 ' + p.chal.length + ' 题', d: '解释每个词为何如此使用', go: 'corpus|quiz', got: p.chal.filter(function (i) { return S.seen.chal.indexOf(i) >= 0; }).length, tot: p.chal.length },
-      { ic: '✎', n: '写作意义批改', d: '逐句检测意义明确性', go: 'write', got: Math.min(1, S.done.write || 0), tot: 1 }
+      { ic: '▣', n: '真实语料挑战 ' + p.chal.length + ' 题', d: '解释每个词为何如此使用', go: 'corpus|quiz', got: p.chal.filter(function (i) { return S.seen.chal.indexOf(i) >= 0; }).length, tot: Math.max(1, p.chal.length) },
+      { ic: '✎', n: '写作意义批改', d: '逐句检测意义明确性', go: 'write', got: Math.min(1, (S.total && S.total.write) || S.done.write || 0), tot: 1 }
     ];
     var total = 0, tgot = 0;
     var trows = steps.map(function (t, i) {
-      total += t.tot; tgot += Math.min(t.got, t.tot);
-      var pct = Math.min(100, Math.round(t.got / t.tot * 100));
+      /* tot=0 表示「今天没有需要做的事」（如无到期复习词）→ 直接视为已完成，不计入总分 */
+      var na = t.tot <= 0;
+      total += na ? 0 : t.tot; tgot += na ? 0 : Math.min(t.got, t.tot);
+      var pct = na ? 100 : Math.min(100, Math.round(t.got / t.tot * 100));
       return '<div class="task fadein" data-act="goto" data-go="' + t.go + '">' +
         '<div class="ti">' + t.ic + '</div>' +
         '<div style="flex:1;min-width:0"><div class="tn">' + (i + 1) + '. ' + esc(t.n) + ' <span class="muted" style="font-weight:600">' + Math.min(t.got, t.tot) + '/' + t.tot + '</span></div>' +
@@ -399,7 +470,7 @@
 
       '<div class="grid g4 mt2">' +
       '<div class="stat brand"><div class="n">' + tgot + '</div><div class="l">今日完成步骤</div><div class="d" style="color:#635bff">共 ' + total + ' 步</div></div>' +
-      '<div class="stat amber"><div class="n">' + S.streak + '</div><div class="l">连续学习天数</div><div class="d" style="color:#b45309">累计 ' + sumDone() + ' 次练习</div></div>' +
+      '<div class="stat amber"><div class="n">' + S.streak + '</div><div class="l">连续学习天数</div><div class="d" style="color:#b45309">累计 ' + sumTotal() + ' 次练习</div></div>' +
       '<div class="stat cyan"><div class="n">' + learned + '</div><div class="l">已学词条</div><div class="d" style="color:#0369a1">已巩固 ' + mastered + ' 词</div></div>' +
       '<div class="stat green"><div class="n">' + overall + '</div><div class="l">意义明确度</div><div class="d" style="color:#15803d">五维能力均值</div></div>' +
       '</div>' +
@@ -440,6 +511,20 @@
       '</div></div>';
   }
   function sumDone() { return Object.keys(S.done).reduce(function (a, k) { return a + (S.done[k] || 0); }, 0); }
+  /* 累计练习次数 / 累计正确率：统一走 total，跨天不清零 */
+  function sumTotal() {
+    var t = S.total && S.total.done ? S.total.done : S.done;
+    return Object.keys(t).reduce(function (a, k) { return a + (t[k] || 0); }, 0);
+  }
+  function accTotal() {
+    var rt = S.total && S.total.right ? S.total.right : S.right;
+    var dt = S.total && S.total.done ? S.total.done : S.done;
+    var r = 0, t = 0;
+    ['vocab', 'syn', 'poly', 'gram', 'corpus'].forEach(function (k) { r += rt[k] || 0; t += dt[k] || 0; });
+    if (!t) return 0;
+    /* 兜底截断：历史版本曾出现 right 跨天累加而 done 每日清零，老档案里可能残留 right > done */
+    return clamp(Math.round(r / t * 100), 0, 100);
+  }
 
   /* ========================================================
      视图：词汇意义解码
@@ -476,13 +561,34 @@
     if (!curWord) { curWord = nextWord(); curWord._si = Math.floor(Math.random() * curWord.senses.length); curWord._done = false; }
     var w = curWord, s = w.senses[w._si];
     var _g = CUR(), gwAll = _g.words.length, gwDone = _g.words.filter(function (x) { return S.words[x]; }).length;
-    var fill = s.ex.replace(new RegExp('\\b' + w.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'), '<span class="gap">?</span>');
+    /* 挖空：优先「词干 + 词尾」。屈折形式（implied / became / won / lost）匹配不到原形时，
+       退回「同词干前缀」匹配，避免整句保留原词、把答案直接印在题干上。 */
+    var stemRe = w.w.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+    var fill;
+    if (s.ex.search(new RegExp('\\b' + stemRe + '\\w*', 'i')) >= 0) {
+      fill = s.ex.replace(new RegExp('\\b' + stemRe + '\\w*', 'i'), '<span class="gap">?</span>');
+    } else {
+      /* 屈折：取词干前若干字母做宽松匹配（imply→implied, become→became, win→won 除外） */
+      var stem = w.w.replace(/[^a-z]/gi, '');
+      var cut = stem.length >= 5 ? stem.slice(0, stem.length - 2) : stem.slice(0, Math.max(2, stem.length - 1));
+      var loose = null;
+      try { loose = new RegExp('\\b' + cut.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '\\w*', 'i'); } catch (e) { loose = null; }
+      var hit = loose && s.ex.match(loose);
+      fill = hit ? s.ex.replace(loose, '<span class="gap">?</span>') : s.ex;
+    }
     var rec = S.words[w.w];
     var gwSet = {}; scopeWords().forEach(function (x) { gwSet[x] = 1; });
     var localPool = DB.words.filter(function (x) { return x.w !== w.w && gwSet[x.w]; });
     if (localPool.length < 6) localPool = DB.words.filter(function (x) { return x.w !== w.w; });
-    var opts = pick(localPool, 6)
-      .reduce(function (a, x) { return a.concat(x.senses.map(function (y) { return y.g; })); }, []);
+    /* 干扰项必须与正确答案互不相同：词库里存在 100+ 组跨词同文释义
+       （如 smart/clever/intelligent 都是「adj. 聪明的」），不去重会出现两个一模一样的选项。 */
+    var seenOpt = {}; seenOpt[s.g] = 1;
+    var opts = [];
+    pick(localPool, 12).forEach(function (x) {
+      x.senses.forEach(function (y) {
+        if (y.g && !seenOpt[y.g]) { seenOpt[y.g] = 1; opts.push(y.g); }
+      });
+    });
     var all = shuffle([s.g].concat(shuffle(opts).slice(0, 3)));
 
     var html = '<div class="card fadein">' +
@@ -517,6 +623,7 @@
       else if (idx === i) b.classList.add('no');
     });
     bump('vocab', ok);
+    markPractice(w.w);              // 先记「今天练过」，再更新记忆盒
     if (ok) srsUp(w.w); else { srsDown(w.w); addWrong({ key: 'w:' + w.w + ':' + w._si, type: '词汇', title: w.w + ' — ' + s.ex, q: '在此语境中的意义', ans: s.g, why: s.g + ' ｜ ' + s.ex }); }
     var other = w.senses.filter(function (x, k) { return k !== w._si; }).map(function (x) {
       return '<li><b>' + esc(x.g) + '</b> — <span class="en">' + esc(x.ex) + '</span><br><span class="muted">' + esc(x.zh) + '</span></li>';
@@ -538,7 +645,11 @@
   function tSyn() {
     var pool = DB.syn.filter(function (x) { return inScope(x.g); });
     if (!pool.length) pool = DB.syn;
-    if (!curSyn || pool.indexOf(curSyn) < 0) curSyn = pool[0];
+    /* 与一词多义同理：默认选中今日路径指定的那一组，否则从今日页点进来作答的是别的题 */
+    if (!curSyn || pool.indexOf(curSyn) < 0) {
+      var wantS = todayPlan().syn;
+      curSyn = pool.filter(function (x) { return x.id === wantS; })[0] || pool[0];
+    }
     var g = curSyn;
     var chips = pool.map(function (x) {
       var seen = S.seen.syn.indexOf(x.id) >= 0;
@@ -583,7 +694,12 @@
   function tPoly() {
     var pool = DB.poly.filter(function (x) { return inScope(x.g); });
     if (!pool.length) pool = DB.poly;
-    if (!curPoly || pool.indexOf(curPoly) < 0) curPoly = pool[0];
+    /* 默认选中「今日路径指定的多义词」，而不是词池里的第一个：
+       否则从今日页第 4 步点进来时，作答的是别的词，该步骤永远无法标记完成。 */
+    if (!curPoly || pool.indexOf(curPoly) < 0) {
+      var want = todayPlan().poly;
+      curPoly = pool.filter(function (x) { return x.w === want; })[0] || pool[0];
+    }
     var p = curPoly;
     var chips = pool.map(function (x) {
       return '<div class="chip' + (x.w === p.w ? ' on' : '') + '" data-act="polypick" data-k="' + x.w + '">' + x.w + '</div>';
@@ -652,7 +768,12 @@
   function vGrammar() {
     var pool = DB.grammar.filter(function (x) { return inScope(x.g); });
     if (!pool.length) pool = DB.grammar;
-    if (!curGram || !pool.filter(function (x) { return x.id === curGram; }).length) curGram = pool[0].id;
+    /* 同上：默认选中今日路径指定的语法点 */
+    if (!curGram || !pool.filter(function (x) { return x.id === curGram; }).length) {
+      var wantG = todayPlan().gram;
+      var hitG = pool.filter(function (x) { return x.id === wantG; })[0];
+      curGram = (hitG || pool[0]).id;
+    }
     var g = pool.filter(function (x) { return x.id === curGram; })[0] || DB.grammar.filter(function (x) { return x.id === curGram; })[0];
     var list = pool.slice().sort(function (a, b) { return b.weight - a.weight; }).map(function (x) {
       var seen = S.seen.gram.indexOf(x.id) >= 0;
@@ -715,12 +836,20 @@
     // 依原文顺序定位每个成分，未标注部分（逗号、空格）原样输出，保证句子完整还原
     var body = '', pos = 0;
     s.tokens.forEach(function (t) {
-      var key = t.t.replace(/[.,;:!?"']/g, '').trim();
-      var i = s.s.indexOf(key, pos);
+      /* 用原 token 匹配（含前后标点），保证高亮区间与原文完全一致；
+         找不到时再退回「去标点」的形式，兼容数据里标点写法差异。 */
+      var raw = String(t.t);
+      var i = s.s.indexOf(raw, pos);
+      var span = raw;
+      if (i < 0) {
+        var key = raw.replace(/[.,;:!?"']/g, '').trim();
+        i = s.s.indexOf(key, pos);
+        span = key;
+      }
       if (i < 0) return;
       if (i > pos) body += esc(s.s.slice(pos, i));
-      body += '<span class="tk ' + t.c + '" data-r="' + esc(t.r) + '" title="' + esc(t.n || t.r) + '">' + esc(s.s.slice(i, i + key.length)) + '</span>';
-      pos = i + key.length;
+      body += '<span class="tk ' + t.c + '" data-r="' + esc(t.r) + '" title="' + esc(t.n || t.r) + '">' + esc(s.s.slice(i, i + span.length)) + '</span>';
+      pos = i + span.length;
     });
     if (pos < s.s.length) body += esc(s.s.slice(pos));
     var tbl = s.tokens.map(function (t) {
@@ -799,7 +928,7 @@
     var pool = todo.length ? todo : p.L.chal.slice();
     var rest = DB.challenge.map(function (_, i) { return i; }).filter(function (i) { return pool.indexOf(i) < 0; });
     cqOrder = shuffle(pool).concat(shuffle(rest));
-    cqi = 0; cq = { right: 0, total: 0 };
+    cqi = 0; cq = { right: 0, total: 0 }; _chalAnswered = -1;
   }
   function tChallenge() {
     if (!cq) newChallenge();
@@ -824,8 +953,11 @@
       }).join('') + '</div><div id="cexp"></div>' +
       '</div>';
   }
+  var _chalAnswered = -1;   // 本轮已作答的题号，防止同一题重复点选把成绩分母刷大
   function ansChal(btn, i) {
     if (!cq || cqi >= cqOrder.length) return;
+    if (_chalAnswered === cqi) return;      // 本题已作答，忽略后续点击
+    _chalAnswered = cqi;
     var c = DB.challenge[cqOrder[cqi]], ok = i === c.ans;
     $$('#copts .opt').forEach(function (b, idx) {
       b.classList.add('dis'); if (idx === c.ans) b.classList.add('ok'); else if (idx === i) b.classList.add('no');
@@ -1029,12 +1161,8 @@
   }
   function vReport() {
     var m = RADAR_KEYS.map(function (k) { return S.mastery[k] || 0; });
-    var total = sumDone();
-    var acc = (function () {
-      var r = 0, t = 0;
-      ['vocab', 'syn', 'poly', 'gram', 'corpus'].forEach(function (k) { r += S.right[k] || 0; t += S.done[k] || 0; });
-      return t ? Math.round(r / t * 100) : 0;
-    })();
+    var total = sumTotal();
+    var acc = accTotal();
     var words = Object.keys(S.words).sort(function (a, b) { return (S.words[b].box - S.words[a].box) || (S.words[b].right - S.words[a].right); });
     var wrow = words.length ? words.slice(0, 24).map(function (w) {
       var r = S.words[w];
@@ -1251,7 +1379,7 @@
           '</div>'; break;
       case 'ctab': corpusTab = k; go('corpus'); break;
       case 'cans': ansChal(el, i); break;
-      case 'cnext': cqi++; render('corpus'); break;
+      case 'cnext': cqi++; _chalAnswered = -1; render('corpus'); break;
       case 'cnew': newChallenge(); render('corpus'); break;
       case 'grade': doGrade(); break;
       case 'demo':

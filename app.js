@@ -35,7 +35,7 @@
 
   /* ---------------- 状态 ---------------- */
   var DEF = {
-    day: '', start: '', streak: 0, lastDay: '', grade: 'g3', scope: 'grade',
+    day: '', start: '', streak: 0, lastDay: '', grade: 'g3', scope: 'grade', vocabMode: 'en',
     /* done / right 为「当日」计数，每天由 rollDay() 清零；total 为「累计」计数，永不重置。
        统计正确率一律用 total（见 sumTotal/accTotal），避免跨天后 right/done > 100% 的失真。 */
     done: { vocab: 0, syn: 0, poly: 0, gram: 0, sent: 0, amb: 0, corpus: 0, write: 0 },
@@ -582,24 +582,33 @@
     if (localPool.length < 6) localPool = DB.words.filter(function (x) { return x.w !== w.w; });
     /* 干扰项必须与正确答案互不相同：词库里存在 100+ 组跨词同文释义
        （如 smart/clever/intelligent 都是「adj. 聪明的」），不去重会出现两个一模一样的选项。 */
-    var seenOpt = {}; seenOpt[s.g] = 1;
+    /* 选项语言：中文释义（识记）或英文释义（真正「看语境、再定词义」）。
+       英文模式下必须读懂句子才能区分，避免把题做成「词→中文」的记忆题。 */
+    var mode = S.vocabMode === 'en' ? 'en' : 'zh';
+    var correct = mode === 'en' ? (s.en || s.g) : s.g;
+    var seenOpt = {}; seenOpt[correct] = 1;
     var opts = [];
-    pick(localPool, 12).forEach(function (x) {
+    pick(localPool, 20).forEach(function (x) {
       x.senses.forEach(function (y) {
-        if (y.g && !seenOpt[y.g]) { seenOpt[y.g] = 1; opts.push(y.g); }
+        var cand = mode === 'en' ? (y.en || '') : (y.g || '');
+        if (cand && !seenOpt[cand]) { seenOpt[cand] = 1; opts.push(cand); }
       });
     });
-    var all = shuffle([s.g].concat(shuffle(opts).slice(0, 3)));
+    var all = shuffle([correct].concat(shuffle(opts).slice(0, 3)));
+    w._mode = mode; w._correct = correct;
 
     var html = '<div class="card fadein">' +
       '<div class="h"><h3>语境中锁定词义</h3><span class="sp"></span>' +
       '<span class="pill ' + (todayPlan().fresh.indexOf(w.w) >= 0 ? '' : 'c') + '">' + (todayPlan().fresh.indexOf(w.w) >= 0 ? '本阶段新词' : (rec ? '复习 · 记忆盒 ' + (rec.box + 1) : '新词')) + '</span>' +
-      '<span class="pill">' + (rec ? '第 ' + (rec.seen + 1) + ' 次' : '首次') + '</span></div>' +
+      '<span class="pill">' + (rec ? '第 ' + (rec.seen + 1) + ' 次' : '首次') + '</span>' +
+      '<span class="pill c" data-act="vmode" data-k="' + (mode === 'en' ? 'zh' : 'en') + '" style="cursor:pointer" title="点击切换选项语言">' + (mode === 'en' ? '英文释义' : '中文释义') + '</span></div>' +
       '<div class="wordcard"><div class="w en">' + w.w + '</div><div class="ph">' + w.ph + '</div>' +
       '<div class="tagrow"><span class="pill c">' + w.tag + '</span><span class="pill">' + w.senses.length + ' 个意义分支</span>' +
       '<span class="pill ' + (w.tier === 'core' ? 'g' : '') + '">' + (w.tier === 'core' ? '精讲层' : '考纲覆盖') + '</span></div></div>' +
-      '<div class="sentence">' + fill + '<span class="zh">' + s.zh + '</span></div>' +
-      '<div class="q">在此语境中，该词的精确意义是：</div>' +
+      /* 不在题干显示中文译文：否则可直接读中文推出词义，绕开「读懂英文」这一训练目标。
+         译文仍在答题后的解析区（#wexp）完整给出。 */
+      '<div class="sentence">' + fill + '</div>' +
+      '<div class="q">' + (mode === 'en' ? '在此语境中，下列哪一条英文释义最贴合？' : '在此语境中，该词的精确意义是：') + '</div>' +
       '<div class="opts" id="wopts">' + all.map(function (o, i) {
         return '<button class="opt" data-act="wans" data-i="' + i + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
@@ -614,12 +623,13 @@
     if (!curWord || curWord._done) return;
     curWord._done = true;
     var w = curWord, s = w.senses[w._si];
+    var target = w._correct || s.g;
     var chosen = btn.querySelector('span:last-child').textContent;
-    var ok = chosen === s.g;
+    var ok = chosen === target;
     $$('#wopts .opt').forEach(function (b, idx) {
       b.classList.add('dis');
       var txt = b.querySelector('span:last-child').textContent;
-      if (txt === s.g) b.classList.add('ok');
+      if (txt === target) b.classList.add('ok');
       else if (idx === i) b.classList.add('no');
     });
     bump('vocab', ok);
@@ -1352,6 +1362,7 @@
       }
       case 'vtab': vocabTab = k; go('vocab'); break;
       case 'wans': ansWord(el, i); break;
+      case 'vmode': S.vocabMode = (k === 'en' ? 'en' : 'zh'); save(); curWord = null; render('vocab'); break;
       case 'wnext': curWord = null; render('vocab'); break;
       case 'synpick': curSyn = DB.syn.filter(function (x) { return x.id === k; })[0]; render('vocab'); break;
       case 'sans': ansSyn(el, i); break;
